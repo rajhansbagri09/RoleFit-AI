@@ -16,7 +16,7 @@ from src.customizer import customize_resume
 from src.pdf_renderer import build_pdf
 
 
-class  RoleFit AIState(TypedDict, total=False):
+class ResumeForgeState(TypedDict, total=False):
     resume_text: str
     jd_text: str
 
@@ -32,7 +32,7 @@ class  RoleFit AIState(TypedDict, total=False):
 # RESUME ANALYZER NODE
 
 
-def analyze_resume_node(state:  RoleFit AIState):
+def analyze_resume_node(state: ResumeForgeState):
 
     print("→ Analyzing resume...")
 
@@ -48,7 +48,7 @@ def analyze_resume_node(state:  RoleFit AIState):
 # JD ANALYZER NODE
 
 
-def analyze_jd_node(state:  RoleFit AIState):
+def analyze_jd_node(state: ResumeForgeState):
 
     print("→ Analyzing job description...")
 
@@ -65,7 +65,7 @@ def analyze_jd_node(state:  RoleFit AIState):
 # MATCHER NODE
 
 
-def match_node(state:  RoleFit AIState):
+def match_node(state: ResumeForgeState):
 
     print("→ Matching resume with job...")
 
@@ -83,7 +83,7 @@ def match_node(state:  RoleFit AIState):
 # CUSTOMIZER NODE
 
 
-def customize_node(state:  RoleFit AIState):
+def customize_node(state: ResumeForgeState):
 
     print("→ Customizing resume...")
 
@@ -102,7 +102,7 @@ def customize_node(state:  RoleFit AIState):
 # PDF NODE
 
 
-def generate_pdf_node(state:  RoleFit AIState):
+def generate_pdf_node(state: ResumeForgeState):
 
     print("→ Generating PDF...")
 
@@ -123,7 +123,7 @@ def generate_pdf_node(state:  RoleFit AIState):
 def build_resume_forge_graph():
 
     builder = StateGraph(
-         RoleFit AIState
+        ResumeForgeState
     )
 
     # Nodes
