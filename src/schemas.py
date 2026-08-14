@@ -46,14 +46,14 @@ class ResumeProfile(BaseModel):
 
 
 class CustomizedResume(BaseModel):
-    contact: Contact
-    summary: str
-    skills: List[str]
-    experience: List[Experience]
-    projects: List[Project]
-    education: List[Education]
-    certifications: List[str]
-    achievements: List[str]
+    contact: Contact = Field(default_factory=Contact)
+    summary: str = ""
+    skills: List[str] = Field(default_factory=list)
+    experience: List[Experience] = Field(default_factory=list)
+    projects: List[Project] = Field(default_factory=list)
+    education: List[Education] = Field(default_factory=list)
+    certifications: List[str] = Field(default_factory=list)
+    achievements: List[str] = Field(default_factory=list)
 
 class JDProfile(BaseModel):
     job_title: str = ""

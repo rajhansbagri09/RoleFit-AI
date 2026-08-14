@@ -10,8 +10,6 @@ from reportlab.platypus import (
 )
 
 
-
-
 def normalize_text(text):
     if not text:
         return ""
@@ -122,7 +120,7 @@ def build_pdf(
 
     story.append(
         Paragraph(
-            name,
+            normalize_text(name),
             name_style,
         )
     )
@@ -131,31 +129,30 @@ def build_pdf(
 
     if resume.contact.phone:
         contact_parts.append(
-            resume.contact.phone
+            normalize_text(resume.contact.phone)
         )
 
     if resume.contact.email:
         contact_parts.append(
-            resume.contact.email
+            normalize_text(resume.contact.email)
         )
 
     if resume.contact.linkedin:
         contact_parts.append(
-            resume.contact.linkedin
+            normalize_text(resume.contact.linkedin)
         )
 
     if resume.contact.github:
         contact_parts.append(
-            resume.contact.github
+            normalize_text(resume.contact.github)
         )
 
     if resume.contact.portfolio:
         contact_parts.append(
-            resume.contact.portfolio
+            normalize_text(resume.contact.portfolio)
         )
 
     if contact_parts:
-
         story.append(
             Paragraph(
                 " | ".join(contact_parts),
@@ -206,24 +203,24 @@ def build_pdf(
         for education in resume.education:
 
             header = (
-                f"<b>{education.degree}</b>"
+                f"<b>{normalize_text(education.degree)}</b>"
             )
 
             if education.institution:
                 header += (
-                    f" — {education.institution}"
+                    f" — {normalize_text(education.institution)}"
                 )
 
             if education.duration:
                 header += (
                     f" <font size='8.5'>"
-                    f"{education.duration}"
+                    f"{normalize_text(education.duration)}"
                     f"</font>"
                 )
 
             story.append(
                 Paragraph(
-                    normalize_text(header),
+                    header,
                     entry_style,
                 )
             )
@@ -232,21 +229,20 @@ def build_pdf(
 
             if education.field:
                 education_meta.append(
-                    education.field
+                    normalize_text(education.field)
                 )
 
             if education.status:
                 education_meta.append(
-                    education.status
+                    normalize_text(education.status)
                 )
 
             if education.score:
                 education_meta.append(
-                    education.score
+                    normalize_text(education.score)
                 )
 
             if education_meta:
-
                 story.append(
                     Paragraph(
                         " | ".join(education_meta),
@@ -268,7 +264,10 @@ def build_pdf(
 
         story.append(
             Paragraph(
-                " • ".join(normalize_text(resume.skills)),
+                " • ".join(
+                    normalize_text(skill)
+                    for skill in resume.skills
+                ),
                 body_style,
             )
         )
@@ -288,24 +287,24 @@ def build_pdf(
         for experience in resume.experience:
 
             header = (
-                f"<b>{experience.role}</b>"
+                f"<b>{normalize_text(experience.role)}</b>"
             )
 
             if experience.company:
                 header += (
-                    f" — {experience.company}"
+                    f" — {normalize_text(experience.company)}"
                 )
 
             if experience.duration:
                 header += (
                     f" <font size='8.5'>"
-                    f"{experience.duration}"
+                    f"{normalize_text(experience.duration)}"
                     f"</font>"
                 )
 
             story.append(
                 Paragraph(
-                    normalize_text(header),
+                    header,
                     entry_style,
                 )
             )
@@ -334,22 +333,26 @@ def build_pdf(
         for project in resume.projects:
 
             header = (
-                f"<b>{project.name}</b>"
+                f"<b>{normalize_text(project.name)}</b>"
             )
 
             if project.duration:
                 header += (
                     f" <font size='8.5'>"
-                    f"{project.duration}"
+                    f"{normalize_text(project.duration)}"
                     f"</font>"
                 )
 
             story.append(
                 Paragraph(
-                    normalize_text(header),
+                    header,
                     entry_style,
                 )
             )
+
+            # ------------------------------
+            # PROJECT TECHNOLOGIES
+            # ------------------------------
 
             if project.technologies:
 
@@ -357,11 +360,16 @@ def build_pdf(
                     Paragraph(
                         "<b>Technologies:</b> "
                         + ", ".join(
-                            normalize_text(project.technologies)
+                            normalize_text(technology)
+                            for technology in project.technologies
                         ),
                         small_style,
                     )
                 )
+
+            # ------------------------------
+            # PROJECT DESCRIPTION
+            # ------------------------------
 
             for description in project.description:
 
@@ -388,7 +396,7 @@ def build_pdf(
 
             story.append(
                 Paragraph(
-                    f"• {certification}",
+                    f"• {normalize_text(certification)}",
                     bullet_style,
                 )
             )
@@ -409,13 +417,13 @@ def build_pdf(
 
             story.append(
                 Paragraph(
-                    f"• {achievement}",
+                    f"• {normalize_text(achievement)}",
                     bullet_style,
                 )
             )
 
     # ==================================================
-    # BUILD
+    # BUILD PDF
     # ==================================================
 
     doc.build(story)
@@ -434,7 +442,7 @@ def add_section(
 
     story.append(
         Paragraph(
-            title,
+            normalize_text(title),
             section_style,
         )
     )
