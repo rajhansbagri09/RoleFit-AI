@@ -503,7 +503,31 @@ Factual consistency
 Keyword coverage
 Hallucination rate
 Output quality
-☁️ 6. Production Architecture
+
+🔎 6. LLM Observability
+
+RoleFit AI uses **LangSmith** to trace and debug the LangChain/LangGraph workflow.
+
+It helps with:
+
+- Tracking LLM calls
+- Inspecting prompts and responses
+- Debugging LangGraph execution
+- Monitoring individual pipeline steps
+- Identifying model/output issues during development
+
+The workflow can be inspected as:
+
+Resume Analyzer
+      ↓
+JD Analyzer
+      ↓
+Matcher
+      ↓
+Customizer
+      ↓
+PDF Generator
+☁️ 7. Production Architecture
 
 Future production version could include:
 
