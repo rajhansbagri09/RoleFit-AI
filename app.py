@@ -180,7 +180,7 @@ if generate:
         # ----------------------------------------------------
 
         with st.spinner(
-            "🤖 ResumeForge is analyzing and customizing your resume..."
+            "🤖 RoleFit AI is analyzing and customizing your resume..."
         ):
 
             result = graph.invoke(
