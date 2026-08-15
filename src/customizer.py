@@ -1,3 +1,4 @@
+import time
 from langchain_core.output_parsers import PydanticOutputParser
 
 from src.llm_client import customizer_model
@@ -436,6 +437,8 @@ MATCH RESULT
 
     return prompt
 
+
+
 def customize_resume(
     resume_profile: ResumeProfile,
     jd_profile: JDProfile,
@@ -443,7 +446,7 @@ def customize_resume(
 ) -> CustomizedResume:
     """
     Generate a customized resume using the dedicated
-    customization LLM.
+    customization LLM with retry and validation handling.
     """
 
     prompt = build_customization_prompt(
@@ -483,10 +486,127 @@ FINAL RULE:
 Return only the JSON object.
 """
 
-    response = customizer_model.invoke(
-        final_prompt
-    )
+    max_retries = 3
 
-    return parser.parse(
-        response.content
+    for attempt in range(1, max_retries + 1):
+
+        try:
+
+            print(
+                f"\n========== CUSTOMIZER ATTEMPT "
+                f"{attempt}/{max_retries} ==========\n"
+            )
+
+            response = customizer_model.invoke(
+                final_prompt
+            )
+
+            raw_output = response.content
+
+            print(
+                "CUSTOMIZER RAW OUTPUT:\n"
+            )
+
+            print(repr(raw_output))
+
+            # -----------------------------------------
+            # CHECK EMPTY RESPONSE
+            # -----------------------------------------
+
+            if not raw_output or not raw_output.strip():
+
+                print(
+                    "⚠️ Customizer returned an empty response."
+                )
+
+                if attempt < max_retries:
+
+                    print(
+                        "Retrying customization..."
+                    )
+
+                    time.sleep(2)
+
+                    continue
+
+                raise RuntimeError(
+                    "The customization model returned an "
+                    "empty response after multiple attempts."
+                )
+
+            # -----------------------------------------
+            # PARSE JSON + PYDANTIC VALIDATION
+            # -----------------------------------------
+
+            try:
+
+                customized_resume = parser.parse(
+                    raw_output
+                )
+
+                print(
+                    "\n✅ Customized resume validated successfully."
+                )
+
+                return customized_resume
+
+            except Exception as parse_error:
+
+                print(
+                    "\n⚠️ Customized resume parsing failed:"
+                )
+
+                print(parse_error)
+
+                if attempt < max_retries:
+
+                    print(
+                        "\nRetrying customization..."
+                    )
+
+                    time.sleep(2)
+
+                    continue
+
+                raise RuntimeError(
+                    f"""
+The customization model returned invalid
+structured output after {max_retries} attempts.
+
+PARSER ERROR:
+{parse_error}
+
+RAW OUTPUT:
+{raw_output}
+"""
+                ) from parse_error
+
+        except Exception as error:
+
+            print(
+                f"\n⚠️ Customizer attempt "
+                f"{attempt} failed:"
+            )
+
+            print(
+                repr(error)
+            )
+
+            if attempt < max_retries:
+
+                print(
+                    "Retrying..."
+                )
+
+                time.sleep(2)
+
+                continue
+
+            raise RuntimeError(
+                "Unable to generate the customized resume "
+                "after multiple attempts. Please try again."
+            ) from error
+
+    raise RuntimeError(
+        "Resume customization failed."
     )
